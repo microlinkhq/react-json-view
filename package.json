@@ -7,9 +7,14 @@
   "main": "dist/main.js",
   "exports": {
     ".": {
-      "types": "./index.d.ts",
-      "import": "./index.mjs",
-      "require": "./dist/main.js",
+      "import": {
+        "types": "./index.d.mts",
+        "default": "./index.mjs"
+      },
+      "require": {
+        "types": "./index.d.ts",
+        "default": "./dist/main.js"
+      },
       "default": "./dist/main.js"
     },
     "./package.json": "./package.json"
@@ -343,6 +348,7 @@
   },
   "files": [
     "dist",
+    "index.d.mts",
     "index.d.ts",
     "index.mjs"
   ],
