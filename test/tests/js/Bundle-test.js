@@ -15,17 +15,17 @@ import {
 } from '../../testHelpers/packedPackage'
 
 const DEFAULT_EXPORT_PROBES = {
-  'ESM import': [
+  'an ESM import': [
     '--input-type=module',
     '-e',
     `import ReactJson from '${PACKAGE_NAME}'; console.log(typeof ReactJson)`
   ],
-  'CommonJS dynamic import': [
+  'a CommonJS dynamic import': [
     '--input-type=commonjs',
     '-e',
     `import('${PACKAGE_NAME}').then(module => console.log(typeof module.default))`
   ],
-  'CommonJS require on a Node.js without require(esm)': [
+  'a CommonJS require on Node.js without require(esm)': [
     '--no-experimental-require-module',
     '--input-type=commonjs',
     '-e',
@@ -85,7 +85,7 @@ describe('dist bundle', function () {
   })
 
   Object.entries(DEFAULT_EXPORT_PROBES).forEach(([consumer, nodeArgs]) => {
-    it(`resolves the component from a ${consumer} of the published package`, function () {
+    it(`resolves the published package's component from ${consumer}`, function () {
       const output = execFileSync(process.execPath, nodeArgs, {
         cwd: consumerDir,
         encoding: 'utf8'
