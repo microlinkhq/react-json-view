@@ -27,6 +27,18 @@ const CONSUMERS = [
     moduleResolution: 'nodenext'
   },
   {
+    name: 'ESM under node16',
+    type: 'module',
+    module: 'node16',
+    moduleResolution: 'node16'
+  },
+  {
+    name: 'CommonJS under node16',
+    type: 'commonjs',
+    module: 'node16',
+    moduleResolution: 'node16'
+  },
+  {
     name: 'bundler',
     type: 'module',
     module: 'esnext',

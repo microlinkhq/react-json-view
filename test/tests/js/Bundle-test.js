@@ -25,7 +25,8 @@ const DEFAULT_EXPORT_PROBES = {
     '-e',
     `import('${PACKAGE_NAME}').then(module => console.log(typeof module.default))`
   ],
-  'CommonJS require': [
+  'CommonJS require on a Node.js without require(esm)': [
+    '--no-experimental-require-module',
     '--input-type=commonjs',
     '-e',
     `console.log(typeof require('${PACKAGE_NAME}').default)`
