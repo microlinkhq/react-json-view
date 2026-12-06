@@ -54,11 +54,10 @@ function build (outputPath) {
 describe('dist bundle', function () {
   this.timeout(60000)
 
-  let consumerDir
+  const consumerDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rjv-bundle-'))
   let bundleFile
 
   before(async function () {
-    consumerDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rjv-bundle-'))
     const nodeModules = path.join(consumerDir, 'node_modules')
     const packageDir = installPackedPackage(nodeModules)
     linkDependency(nodeModules, 'react')
