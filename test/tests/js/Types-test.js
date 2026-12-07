@@ -120,10 +120,11 @@ function typecheckError (dir) {
 describe('type declarations', function () {
   this.timeout(60000)
 
-  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'rjv-types-'))
+  let workspace
   const typecheckErrors = {}
 
   before(function () {
+    workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'rjv-types-'))
     const nodeModules = path.join(workspace, 'node_modules')
     installPackedPackage(nodeModules)
     linkDependency(nodeModules, '@types/react')

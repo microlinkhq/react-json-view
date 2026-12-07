@@ -11,7 +11,8 @@ import webpackConfig from './../../../webpack/webpack.config'
 import {
   PACKAGE_NAME,
   installPackedPackage,
-  linkDependency
+  linkDependency,
+  stageTrackedFiles
 } from '../../testHelpers/packedPackage'
 
 const DEFAULT_EXPORT_PROBES = {
@@ -54,19 +55,23 @@ function build (outputPath) {
 describe('dist bundle', function () {
   this.timeout(60000)
 
-  const consumerDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rjv-bundle-'))
+  let workspace
+  let consumerDir
   let bundleFile
 
   before(async function () {
+    workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'rjv-bundle-'))
+    const checkout = stageTrackedFiles(path.join(workspace, 'checkout'))
+    bundleFile = await build(path.join(checkout, 'dist'))
+    consumerDir = path.join(workspace, 'consumer')
     const nodeModules = path.join(consumerDir, 'node_modules')
-    const packageDir = installPackedPackage(nodeModules)
+    installPackedPackage(nodeModules, checkout)
     linkDependency(nodeModules, 'react')
     linkDependency(nodeModules, 'react-dom')
-    bundleFile = await build(path.join(packageDir, 'dist'))
   })
 
   after(function () {
-    fs.rmSync(consumerDir, { recursive: true, force: true })
+    fs.rmSync(workspace, { recursive: true, force: true })
   })
 
   it('can be imported without a DOM (SSR)', function () {
