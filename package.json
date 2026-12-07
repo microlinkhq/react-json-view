@@ -342,7 +342,7 @@
     "style-loader": "~4.0.0",
     "terser-webpack-plugin": "~5.6.1",
     "tinyrun": "~1.1.0",
-    "typescript": "~6.0.3",
+    "typescript": "~7.0.2",
     "webpack": "~5.113.0",
     "webpack-bundle-analyzer": "~5.4.0",
     "webpack-bundle-size-analyzer": "~3.1.0",
