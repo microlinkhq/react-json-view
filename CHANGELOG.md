@@ -1,3 +1,9 @@
+## 1.31.54 (2026-12-07)
+
+### Bug Fixes
+
+* **types:** type the ESM entry so default imports work under nodenext ([#229](https://github.com/microlinkhq/react-json-view/issues/229)) ([d5601ed](https://github.com/microlinkhq/react-json-view/commit/d5601ed69d4cbc31308a1a3c9642d5fb5456fca4))
+
 ## 1.31.53 (2026-12-01)
 
 ## 1.31.52 (2026-11-24)
