@@ -166,7 +166,7 @@ class RjvObject extends React.PureComponent {
   }
 
   getBraceStart (objectType, expanded) {
-    const { theme, iconStyle, parent_type: parentType } = this.props
+    const { src, theme, iconStyle, parent_type: parentType } = this.props
 
     if (parentType === 'array_group') {
       return (
@@ -174,6 +174,7 @@ class RjvObject extends React.PureComponent {
           <span {...Theme(theme, 'brace')}>
             {objectType === 'array' ? '[' : '{'}
           </span>
+          {expanded ? this.getObjectMetaData(src) : null}
         </span>
       )
     }
@@ -194,6 +195,7 @@ class RjvObject extends React.PureComponent {
             {objectType === 'array' ? '[' : '{'}
           </span>
         </span>
+        {expanded ? this.getObjectMetaData(src) : null}
       </span>
     )
   }
@@ -259,7 +261,7 @@ class RjvObject extends React.PureComponent {
         {showComma && !isLast && !jsvRoot && (
           <span {...Theme(theme, 'comma')}>,</span>
         )}
-        {this.getObjectMetaData(src)}
+        {expanded ? null : this.getObjectMetaData(src)}
       </div>
     )
   }

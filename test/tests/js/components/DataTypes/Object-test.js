@@ -632,6 +632,80 @@ describe('<JsonObject />', function () {
     ).to.equal(false)
   })
 
+  for (const type of ['object', 'array']) {
+    const src = type === 'array' ? [1, 2] : { prop1: 1, prop2: 2 }
+
+    it(`expanded ${type} renders meta data next to the opening brace`, function () {
+      const wrapper = render(
+        <JsonObject
+          src={src}
+          theme='rjv-default'
+          namespace={['root']}
+          rjvId={rjvId}
+          type={type}
+          showComma
+          isLast={false}
+          collapsed={false}
+          displayObjectSize
+          enableClipboard
+          indentWidth={1}
+          depth={1}
+        />
+      )
+      const html = wrapper.html()
+      const metaIndex = html.indexOf('object-meta-data')
+      expect(wrapper.find('.object-meta-data')).to.have.length(1)
+      expect(metaIndex).to.be.above(-1)
+      expect(metaIndex).to.be.below(html.indexOf('object-content'))
+    })
+
+    it(`collapsed ${type} renders meta data after the closing brace`, function () {
+      const wrapper = render(
+        <JsonObject
+          src={src}
+          theme='rjv-default'
+          namespace={['root']}
+          rjvId={rjvId}
+          type={type}
+          showComma
+          isLast={false}
+          collapsed
+          displayObjectSize
+          enableClipboard
+          indentWidth={1}
+          depth={1}
+        />
+      )
+      const html = wrapper.html()
+      expect(wrapper.find('.object-meta-data')).to.have.length(1)
+      expect(html.indexOf('object-meta-data')).to.be.above(
+        html.indexOf(type === 'array' ? ']' : '}')
+      )
+    })
+  }
+
+  it('array group child renders meta data next to the opening brace', function () {
+    const wrapper = render(
+      <JsonObject
+        src={[1, 2]}
+        theme='rjv-default'
+        namespace={['root']}
+        rjvId={rjvId}
+        type='array'
+        parent_type='array_group'
+        collapsed={false}
+        displayObjectSize
+        indentWidth={1}
+        depth={0}
+      />
+    )
+    const html = wrapper.html()
+    expect(wrapper.find('.object-meta-data')).to.have.length(1)
+    expect(html.indexOf('object-meta-data')).to.be.below(
+      html.indexOf('object-content')
+    )
+  })
+
   it('Object should show circular reference component', function () {
     const src = {
       prop1: 1,
