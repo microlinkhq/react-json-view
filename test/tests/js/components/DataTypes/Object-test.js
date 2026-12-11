@@ -42,7 +42,10 @@ describe('<JsonObject />', function () {
     })
   }
 
-  for (const namespace of [['other', 'branch'], ['root', 'nested', 'branch']]) {
+  for (const namespace of [
+    ['other', 'branch'],
+    ['root', 'nested', 'branch']
+  ]) {
     it(`restores cached state for ${namespace.join('.')}`, function () {
       const src = { leaf: true }
       const wrapper = mount(
@@ -706,12 +709,32 @@ describe('<JsonObject />', function () {
     )
   })
 
+  it('collapsed array group child renders meta data after the closing brace', function () {
+    const wrapper = render(
+      <JsonObject
+        src={[1, 2]}
+        theme='rjv-default'
+        namespace={['root']}
+        rjvId={rjvId}
+        type='array'
+        parent_type='array_group'
+        collapsed
+        displayObjectSize
+        indentWidth={1}
+        depth={0}
+      />
+    )
+    const html = wrapper.html()
+    expect(wrapper.find('.object-meta-data')).to.have.length(1)
+    expect(html.indexOf('object-meta-data')).to.be.above(html.indexOf(']'))
+  })
+
   it('Object should show circular reference component', function () {
     const src = {
       prop1: 1,
       prop2: 2
     }
-    src.self = src;
+    src.self = src
 
     const wrapper = shallow(
       <JsonObject
@@ -728,9 +751,9 @@ describe('<JsonObject />', function () {
         type='object'
       />
     )
-    //Not a very good test.  We should be checking that the name of the corresponding property is correct as well, 
-    //but this is better than nothing for now.
-    var circularReferenceComponent = wrapper.find('span').someWhere(node => node.text() === '[CIRCULAR REFERENCE]');
-    expect(circularReferenceComponent).to.not.be.undefined;
+    const circularReferenceComponent = wrapper
+      .find('span')
+      .someWhere(node => node.text() === '[CIRCULAR REFERENCE]')
+    expect(circularReferenceComponent).to.not.equal(undefined)
   })
 })
