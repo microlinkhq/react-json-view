@@ -1,3 +1,9 @@
+## 1.31.58 (2026-12-11)
+
+### Bug Fixes
+
+* render expanded object meta data next to the opening brace ([#234](https://github.com/microlinkhq/react-json-view/issues/234)) ([f49efce](https://github.com/microlinkhq/react-json-view/commit/f49efce1cb3862a8ddd438cc3a4fa5829eb43423)), references [#87](https://github.com/microlinkhq/react-json-view/issues/87)
+
 ## 1.31.57 (2026-12-11)
 
 ## 1.31.56 (2026-12-07)
