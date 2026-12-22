@@ -1,6 +1,6 @@
 import React from 'react'
 import { polyfill } from 'react-lifecycles-compat'
-import { toType } from './../../helpers/util'
+import { appendJsonPath, toType } from './../../helpers/util'
 
 // data type components
 import { JsonCircularReference, JsonObject } from './DataTypes'
@@ -296,7 +296,12 @@ class RjvObject extends React.PureComponent {
       if(variable.type.toLowerCase() === 'window'){
         return;// don't render native objects like `window` since they can be very large and cause performance issues
       }
-      else if(this.isCircularReference(variable)) {
+      const childJsonPath = appendJsonPath(
+        this.props.jsonPath,
+        variable.name,
+        objectType === 'array'
+      )
+      if(this.isCircularReference(variable)) {
         elements.push(
           <JsonCircularReference 
             key={variable.name}
@@ -311,6 +316,7 @@ class RjvObject extends React.PureComponent {
             singleIndent={SINGLE_INDENT}
             indentWidth={this.props.indentWidth}
             {...props}
+            jsonPath={childJsonPath}
           />
         );
       }
@@ -327,6 +333,7 @@ class RjvObject extends React.PureComponent {
             showComma={showComma}
             listOfAncestors={this.listOfAncestors.concat([this.props.src])}
             {...props}
+            jsonPath={childJsonPath}
           />
         );
       } else if (variable.type === 'array') {
@@ -352,6 +359,7 @@ class RjvObject extends React.PureComponent {
             showComma={showComma}
             listOfAncestors={this.listOfAncestors.concat([this.props.src])}
             {...props}
+            jsonPath={childJsonPath}
           />
         )
       } else {
@@ -366,6 +374,7 @@ class RjvObject extends React.PureComponent {
             isLast={isLast}
             showComma={showComma}
             {...props}
+            jsonPath={childJsonPath}
           />
         )
       }

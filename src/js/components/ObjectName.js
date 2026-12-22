@@ -10,7 +10,8 @@ export default function getObjectName (props) {
     jsvRoot,
     name,
     displayArrayKey,
-    onKeyClick
+    onKeyClick,
+    jsonPath
   } = props
 
   const displayName = props.name ? props.name : ''
@@ -24,6 +25,7 @@ export default function getObjectName (props) {
         <span
           {...Theme(theme, 'array-key')}
           key={namespace}
+          title={jsonPath}
           onClick={clickHandler}
         >
           <span className='array-key'>{displayName}</span>
@@ -38,6 +40,7 @@ export default function getObjectName (props) {
       <span
         {...Theme(theme, 'object-name')}
         key={namespace}
+        title={jsonPath}
         onClick={clickHandler}
       >
         <span className='object-key'>

@@ -262,4 +262,58 @@ describe('<Index />', function () {
     // Check that commas are present by default
     expect(wrapper.text()).to.include(',')
   })
+
+  it('displays JSONPath hover hints and copies exact JSONPath without firing value copy callback', function () {
+    const copied = []
+    const onCopy = sinon.spy()
+    const { clipboard } = global.navigator
+    global.navigator.clipboard = {
+      writeText: text => {
+        copied.push(text)
+        return Promise.resolve()
+      }
+    }
+
+    const wrapper = mount(
+      <Index
+        src={{
+          0: 'numeric-key',
+          items: [{ 'k-1': 'target' }]
+        }}
+        enableClipboard={onCopy}
+      />
+    )
+
+    try {
+      expect(wrapper.find('[title="$"]').hostNodes().length).to.be.above(0)
+      expect(wrapper.find('[title="$.items"]').hostNodes().length).to.be.above(0)
+      expect(wrapper.find('[title="$.items[0]"]').hostNodes().length).to.be.above(0)
+      expect(wrapper.find('[title="$[\'0\']"]').hostNodes().length).to.be.above(0)
+      expect(wrapper.find('[title="$.items[0][\'k-1\']"]').hostNodes().length).to.be.above(0)
+
+      const leafPathButton = wrapper.find(
+        '.copy-path-container[title="Copy path: $.items[0][\'k-1\']"]'
+      )
+      expect(leafPathButton).to.have.length(1)
+      leafPathButton.childAt(0).simulate('click')
+
+      expect(copied).to.deep.equal(["$.items[0]['k-1']"])
+      expect(onCopy.called).to.equal(false)
+    } finally {
+      wrapper.unmount()
+      global.navigator.clipboard = clipboard
+    }
+  })
+
+  it('preserves JSONPath hover hints when enableClipboard is false', function () {
+    const wrapper = render(
+      <Index
+        src={{ items: [{ name: 'alice' }] }}
+        enableClipboard={false}
+      />
+    )
+
+    expect(wrapper.find('.copy-path-container')).to.have.length(0)
+    expect(wrapper.find('[title="$.items[0].name"]')).to.have.length(1)
+  })
 })

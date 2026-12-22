@@ -3,6 +3,7 @@ import { shallow } from 'enzyme'
 import { expect } from 'chai'
 
 import CopyToClipboard from './../../../../src/js/components/CopyToClipboard'
+import { Link } from './../../../../src/js/components/icons'
 
 function copyToClipboard (src, clickCallback) {
   const copied = []
@@ -104,5 +105,43 @@ describe('<CopyToClipboard />', function () {
     expect(calls).to.deep.equal([
       { src: 'a string', namespace: ['root'], name: 'root' }
     ])
+  })
+
+  it('CopyToClipboard supports custom copyText, classes, title, and icon', function () {
+    const copied = []
+    const { clipboard } = global.navigator
+    global.navigator.clipboard = {
+      writeText: textToCopy => {
+        copied.push(textToCopy)
+        return Promise.resolve()
+      }
+    }
+
+    const wrapper = shallow(
+      <CopyToClipboard
+        src='$.a[0]'
+        copyText='$.a[0]'
+        namespace={['root', 'a', '0']}
+        theme='rjv-default'
+        clickCallback={false}
+        containerClassName='copy-path-container'
+        iconClassName='copy-path-icon'
+        title='Copy path: $.a[0]'
+        icon={Link}
+        hidden={false}
+      />
+    )
+
+    try {
+      const container = wrapper.find('.copy-path-container')
+      expect(container).to.have.length(1)
+      expect(container.prop('title')).to.equal('Copy path: $.a[0]')
+      expect(wrapper.find('.copy-path-icon')).to.have.length(1)
+      container.childAt(0).simulate('click')
+      expect(copied).to.deep.equal(['$.a[0]'])
+    } finally {
+      wrapper.unmount()
+      global.navigator.clipboard = clipboard
+    }
   })
 })

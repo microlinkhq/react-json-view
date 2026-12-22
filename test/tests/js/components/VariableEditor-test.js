@@ -489,4 +489,54 @@ describe('<VariableEditor />', function () {
     const editIcon = wrapper.find('.click-to-edit-icon')
     expect(editIcon).to.have.length(1)
   })
+
+  it('VariableEditor exposes JSONPath hover hint and copy-path button', function () {
+    const wrapper = shallow(
+      <VariableEditor
+        src={{ 'a-b': 'val' }}
+        theme='rjv-default'
+        namespace={['root', 'parent']}
+        enableClipboard
+        rjvId={rjvId}
+        variable={{
+          name: 'a-b',
+          value: 'val',
+          type: 'string'
+        }}
+      />
+    )
+
+    expect(wrapper.find('.object-key').prop('title')).to.equal(
+      "$.parent['a-b']"
+    )
+    const copyPath = wrapper.find('[containerClassName="copy-path-container"]')
+    expect(copyPath).to.have.length(1)
+    expect(copyPath.prop('copyText')).to.equal("$.parent['a-b']")
+    expect(copyPath.prop('title')).to.equal("Copy path: $.parent['a-b']")
+  })
+
+  it('VariableEditor uses explicit jsonPath and hides copy-path when clipboard disabled', function () {
+    const wrapper = shallow(
+      <VariableEditor
+        src={['val']}
+        type='array'
+        displayArrayKey
+        theme='rjv-default'
+        namespace={['root', 'items']}
+        jsonPath='$.items[100]'
+        enableClipboard={false}
+        rjvId={rjvId}
+        variable={{
+          name: 100,
+          value: 'val',
+          type: 'string'
+        }}
+      />
+    )
+
+    expect(wrapper.find('span[title="$.items[100]"]')).to.have.length(1)
+    expect(
+      wrapper.find('[containerClassName="copy-path-container"]')
+    ).to.have.length(0)
+  })
 })

@@ -35,9 +35,10 @@ export default class extends React.PureComponent {
   }
 
   handleCopy = () => {
-    const { clickCallback, src, namespace } = this.props
+    const { clickCallback, src, namespace, copyText } = this.props
 
-    const textToCopy = this.clipboardText(src)
+    const textToCopy =
+      copyText !== undefined ? copyText : this.clipboardText(src)
 
     if (navigator.clipboard) {
       navigator.clipboard.writeText(textToCopy).catch(() => {
@@ -69,18 +70,18 @@ export default class extends React.PureComponent {
   }
 
   getClippyIcon = () => {
-    const { theme } = this.props
+    const { theme, icon: Icon = Clippy, iconClassName = 'copy-icon' } = this.props
 
     if (this.state.copied) {
       return (
         <span>
-          <Clippy className='copy-icon' {...Theme(theme, 'copy-icon')} />
+          <Icon className={iconClassName} {...Theme(theme, 'copy-icon')} />
           <span {...Theme(theme, 'copy-icon-copied')}>✔</span>
         </span>
       )
     }
 
-    return <Clippy className='copy-icon' {...Theme(theme, 'copy-icon')} />
+    return <Icon className={iconClassName} {...Theme(theme, 'copy-icon')} />
   }
 
   clipboardValue = value => {
@@ -105,7 +106,13 @@ export default class extends React.PureComponent {
   }
 
   render () {
-    const { theme, hidden, rowHovered } = this.props
+    const {
+      theme,
+      hidden,
+      rowHovered,
+      containerClassName = 'copy-to-clipboard-container',
+      title = 'Copy to clipboard'
+    } = this.props
     const style = Theme(theme, 'copy-to-clipboard').style
     let display = 'inline'
 
@@ -115,8 +122,8 @@ export default class extends React.PureComponent {
 
     return (
       <span
-        className='copy-to-clipboard-container'
-        title='Copy to clipboard'
+        className={containerClassName}
+        title={title}
         style={{
           verticalAlign: 'top',
           display: rowHovered ? 'inline-block' : 'none'

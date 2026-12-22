@@ -38,6 +38,30 @@ export function escapeString (value) {
     .replace(/\f/g, '\\f')
 }
 
+const JSON_PATH_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/
+
+export function appendJsonPath (basePath, key, isArrayItem = false) {
+  const root = basePath || '$'
+  if (isArrayItem) {
+    return `${root}[${key}]`
+  }
+  const keyStr = String(key)
+  if (JSON_PATH_IDENTIFIER.test(keyStr)) {
+    return `${root}.${keyStr}`
+  }
+  const escaped = escapeString(keyStr).replace(/'/g, "\\'")
+  return `${root}['${escaped}']`
+}
+
+export function getJsonPath (namespace) {
+  if (!Array.isArray(namespace) || namespace.length <= 1) {
+    return '$'
+  }
+  return namespace
+    .slice(1)
+    .reduce((path, key) => appendJsonPath(path, key, false), '$')
+}
+
 // validation for base-16 themes
 export function isTheme (theme) {
   const themeKeys = [
