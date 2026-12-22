@@ -2,10 +2,10 @@ import React from 'react'
 import dispatcher from './../helpers/dispatcher'
 
 import CopyToClipboard from './CopyToClipboard'
-import { toType } from './../helpers/util'
+import { getJsonPath, toType } from './../helpers/util'
 
 // icons
-import { RemoveCircle as Remove, AddCircle as Add } from './icons'
+import { RemoveCircle as Remove, AddCircle as Add, Link } from './icons'
 
 // theme
 import Theme from './../themes/getStyle'
@@ -108,8 +108,11 @@ export default class extends React.PureComponent {
       enableClipboard,
       src,
       namespace,
-      rowHovered
+      rowHovered,
+      jsonPath
     } = this.props
+    const resolvedJsonPath =
+      jsonPath || (Array.isArray(namespace) ? getJsonPath(namespace) : null)
     return (
       <div
         {...Theme(theme, 'object-meta-data')}
@@ -127,6 +130,21 @@ export default class extends React.PureComponent {
               rowHovered={rowHovered}
               clickCallback={enableClipboard}
               {...{ src, theme, namespace }}
+            />
+            )
+          : null}
+        {enableClipboard && resolvedJsonPath
+          ? (
+            <CopyToClipboard
+              rowHovered={rowHovered}
+              src={resolvedJsonPath}
+              copyText={resolvedJsonPath}
+              clickCallback={false}
+              title={`Copy path: ${resolvedJsonPath}`}
+              containerClassName='copy-path-container'
+              iconClassName='copy-path-icon'
+              icon={Link}
+              {...{ theme, namespace }}
             />
             )
           : null}

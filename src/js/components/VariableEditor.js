@@ -1,7 +1,7 @@
 import React from 'react'
 import AutosizeTextarea from 'react-textarea-autosize'
 
-import { escapeString } from './../helpers/util'
+import { appendJsonPath, escapeString, getJsonPath } from './../helpers/util'
 import dispatcher from './../helpers/dispatcher'
 import parseInput from './../helpers/parseInput'
 import stringifyVariable from './../helpers/stringifyVariable'
@@ -23,7 +23,7 @@ import {
 } from './DataTypes/DataTypes'
 
 // clibboard icon
-import { Edit, CheckCircle, RemoveCircle as Remove } from './icons'
+import { Edit, CheckCircle, Link, RemoveCircle as Remove } from './icons'
 
 // theme
 import Theme from './../themes/getStyle'
@@ -58,10 +58,20 @@ class VariableEditor extends React.PureComponent {
       displayArrayKey,
       quotesOnKeys,
       showComma,
-      isLast
+      isLast,
+      jsonPath
     } = this.props
     const { editMode } = this.state
     const clickEnabled = onSelect !== false || onEdit !== false
+    const resolvedJsonPath =
+      jsonPath ||
+      (Array.isArray(namespace)
+        ? appendJsonPath(
+          getJsonPath(namespace),
+          variable.name,
+          type === 'array'
+        )
+        : null)
     return (
       <div
         {...Theme(theme, 'objectKeyVal', {
@@ -79,6 +89,7 @@ class VariableEditor extends React.PureComponent {
                   <span
                     {...Theme(theme, 'array-key')}
                     key={variable.name + '_' + namespace}
+                    title={resolvedJsonPath}
                   >
                     {variable.name}
                     <div {...Theme(theme, 'colon')}>:</div>
@@ -92,6 +103,7 @@ class VariableEditor extends React.PureComponent {
                 {...Theme(theme, 'object-name')}
                 className='object-key'
                 key={variable.name + '_' + namespace}
+                title={resolvedJsonPath}
                 onClick={clickEnabled ? this.handleSelect : null}
               >
                 {!!quotesOnKeys && (
@@ -125,6 +137,23 @@ class VariableEditor extends React.PureComponent {
               src={variable.value}
               clickCallback={enableClipboard}
               {...{ theme, namespace: [...namespace, variable.name] }}
+            />
+            )
+          : null}
+        {enableClipboard && resolvedJsonPath
+          ? (
+            <CopyToClipboard
+              rowHovered={this.state.hovered}
+              hidden={editMode}
+              src={resolvedJsonPath}
+              copyText={resolvedJsonPath}
+              clickCallback={false}
+              title={`Copy path: ${resolvedJsonPath}`}
+              containerClassName='copy-path-container'
+              iconClassName='copy-path-icon'
+              icon={Link}
+              theme={theme}
+              namespace={namespace ? [...namespace, variable.name] : []}
             />
             )
           : null}

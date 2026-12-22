@@ -175,4 +175,78 @@ describe('<ArrayGroup />', function () {
       })
     })
   })
+
+  it('ArrayGroup uses nested group own offset for child paths', function () {
+    const nested = ['inner0', 'inner1', 'inner2']
+    const outer = ['a', 'b', nested]
+    const wrapper = mount(
+      <ArrayGroup
+        groupArraysAfterLength={2}
+        namespace={['root']}
+        name={false}
+        src={outer}
+        jsonPath='$'
+        displayArrayKey
+        enableClipboard
+        theme='rjv-default'
+        jsvRoot
+        indentWidth={4}
+      />
+    )
+
+    try {
+      wrapper
+        .find('.array-group')
+        .at(1)
+        .find('.array-group-brace')
+        .simulate('click')
+      wrapper
+        .find(ArrayGroup)
+        .at(1)
+        .find('.array-group-brace')
+        .first()
+        .simulate('click')
+
+      expect(wrapper.find('[title="$[2][0]"]').hostNodes().length).to.be.above(
+        0
+      )
+      expect(wrapper.find('[title="$[2][2]"]').hostNodes()).to.have.length(0)
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('ArrayGroup provides hover state to VariableMeta copy-path control', function () {
+    const wrapper = mount(
+      <ArrayGroup
+        groupArraysAfterLength={2}
+        namespace={['root', 'items']}
+        name='items'
+        src={[1, 2, 3]}
+        jsonPath='$.items'
+        enableClipboard
+        theme='rjv-default'
+        jsvRoot={false}
+        indentWidth={4}
+      />
+    )
+
+    try {
+      expect(
+        wrapper.find('.copy-path-container').first().prop('style').opacity
+      ).to.equal(0)
+
+      wrapper.find('.object-key-val').first().simulate('mouseEnter')
+      expect(
+        wrapper.find('.copy-path-container').first().prop('style').opacity
+      ).to.equal(undefined)
+
+      wrapper.find('.object-key-val').first().simulate('mouseLeave')
+      expect(
+        wrapper.find('.copy-path-container').first().prop('style').opacity
+      ).to.equal(0)
+    } finally {
+      wrapper.unmount()
+    }
+  })
 })

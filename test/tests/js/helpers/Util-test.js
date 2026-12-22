@@ -3,7 +3,9 @@ import { expect } from 'chai'
 import {
   toType,
   isTheme,
-  escapeString
+  escapeString,
+  appendJsonPath,
+  getJsonPath
 } from './../../../../src/js/helpers/util'
 
 describe('toType', function () {
@@ -146,5 +148,49 @@ describe('isTheme', function () {
   it('isTheme number', function () {
     const test = 50
     expect(isTheme(test)).to.equal(false)
+  })
+})
+
+describe('appendJsonPath', function () {
+  it('uses dot notation for valid identifier keys', function () {
+    expect(appendJsonPath('$', 'foo')).to.equal('$.foo')
+    expect(appendJsonPath('$.foo', '_bar2')).to.equal('$.foo._bar2')
+    expect(appendJsonPath(undefined, 'rootKey')).to.equal('$.rootKey')
+  })
+
+  it('uses bracket index notation for array items', function () {
+    expect(appendJsonPath('$', '0', true)).to.equal('$[0]')
+    expect(appendJsonPath('$.items', 100, true)).to.equal('$.items[100]')
+  })
+
+  it('uses escaped bracket notation for non-identifier object keys', function () {
+    expect(appendJsonPath('$', '0')).to.equal("$['0']")
+    expect(appendJsonPath('$', '')).to.equal("$['']")
+    expect(appendJsonPath('$.a', 'b-c')).to.equal("$.a['b-c']")
+    expect(appendJsonPath('$.a', 'b.c')).to.equal("$.a['b.c']")
+    expect(appendJsonPath('$.a', 'b c')).to.equal("$.a['b c']")
+    expect(appendJsonPath('$', "a'b\\c\nd")).to.equal("$['a\\'b\\\\c\\nd']")
+  })
+
+  it('escapes all U+0000-U+001F control characters in JSONPath keys', function () {
+    expect(appendJsonPath('$', 'a\bb')).to.equal("$['a\\bb']")
+    expect(appendJsonPath('$', '\x00\x01\x0b\x1b\x1f')).to.equal(
+      "$['\\u0000\\u0001\\u000b\\u001b\\u001f']"
+    )
+    expect(appendJsonPath('$', '\b\t\n\f\r')).to.equal("$['\\b\\t\\n\\f\\r']")
+  })
+})
+
+describe('getJsonPath', function () {
+  it('returns root path for empty or single-element namespaces', function () {
+    expect(getJsonPath()).to.equal('$')
+    expect(getJsonPath([])).to.equal('$')
+    expect(getJsonPath(['root'])).to.equal('$')
+  })
+
+  it('builds a JSONPath skipping the root display name', function () {
+    expect(getJsonPath(['root', 'user', 'first-name'])).to.equal(
+      "$.user['first-name']"
+    )
   })
 })

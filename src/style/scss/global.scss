@@ -3,9 +3,10 @@
   word-break: break-all;
   -ms-word-break: break-all;
 
-  .copy-to-clipboard-container {
+  .copy-to-clipboard-container,
+  .copy-path-container {
     vertical-align: top;
-    display: none;
+    display: inline-block;
   }
   .click-to-add {
     display: none;
@@ -18,8 +19,10 @@
   }
 
   .object-key-val {
-    &:hover > span > .object-meta-data {
-      & > .copy-to-clipboard-container {
+    &:hover > span > .object-meta-data,
+    &:focus-within > span > .object-meta-data {
+      & > .copy-to-clipboard-container,
+      & > .copy-path-container {
         display: inline-block;
       }
       & > .click-to-add {
@@ -32,8 +35,10 @@
   }
 
   .variable-row {
-    &:hover {
-      & .copy-to-clipboard-container {
+    &:hover,
+    &:focus-within {
+      & .copy-to-clipboard-container,
+      & .copy-path-container {
         display: inline-block;
       }
     }

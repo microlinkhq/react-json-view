@@ -15,7 +15,8 @@ export default class extends React.PureComponent {
   constructor (props) {
     super(props)
     this.state = {
-      expanded: []
+      expanded: [],
+      hovered: false
     }
   }
 
@@ -89,6 +90,8 @@ export default class extends React.PureComponent {
     return (
       <div
         className='object-key-val'
+        onMouseEnter={() => this.setState({ hovered: true })}
+        onMouseLeave={() => this.setState({ hovered: false })}
         {...Theme(theme, jsvRoot ? 'jsv-root' : 'objectKeyVal', {
           paddingLeft: objectPaddingLeft
         })}
@@ -96,7 +99,11 @@ export default class extends React.PureComponent {
         <ObjectName {...this.props} onKeyClick={this.handleKeySelect} />
 
         <span>
-          <VariableMeta size={src.length} {...this.props} />
+          <VariableMeta
+            size={src.length}
+            rowHovered={this.state.hovered}
+            {...this.props}
+          />
         </span>
         {[...Array(groups)].map((_, i) => (
           <div
@@ -120,6 +127,7 @@ export default class extends React.PureComponent {
               {this.state.expanded[i]
                 ? (
                   <ObjectComponent
+                    {...rest}
                     key={name + i}
                     depth={0}
                     name={false}
@@ -133,7 +141,6 @@ export default class extends React.PureComponent {
                     theme={theme}
                     showComma={this.props.showComma}
                     isLast={i === groups - 1}
-                    {...rest}
                   />
                   )
                 : (

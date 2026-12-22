@@ -3,6 +3,7 @@ import { shallow } from 'enzyme'
 import { expect } from 'chai'
 
 import CopyToClipboard from './../../../../src/js/components/CopyToClipboard'
+import { Link } from './../../../../src/js/components/icons'
 
 function copyToClipboard (src, clickCallback) {
   const copied = []
@@ -104,5 +105,76 @@ describe('<CopyToClipboard />', function () {
     expect(calls).to.deep.equal([
       { src: 'a string', namespace: ['root'], name: 'root' }
     ])
+  })
+
+  it('CopyToClipboard supports custom copyText, classes, title, and icon', function () {
+    const copied = []
+    const { clipboard } = global.navigator
+    global.navigator.clipboard = {
+      writeText: textToCopy => {
+        copied.push(textToCopy)
+        return Promise.resolve()
+      }
+    }
+
+    const wrapper = shallow(
+      <CopyToClipboard
+        src='$.a[0]'
+        copyText='$.a[0]'
+        namespace={['root', 'a', '0']}
+        theme='rjv-default'
+        clickCallback={false}
+        containerClassName='copy-path-container'
+        iconClassName='copy-path-icon'
+        title='Copy path: $.a[0]'
+        icon={Link}
+        hidden={false}
+      />
+    )
+
+    try {
+      const container = wrapper.find('.copy-path-container')
+      expect(container).to.have.length(1)
+      expect(container.prop('title')).to.equal('Copy path: $.a[0]')
+      const button = container.find('button')
+      expect(button).to.have.length(1)
+      expect(button.prop('type')).to.equal('button')
+      expect(button.prop('aria-label')).to.equal('Copy path: $.a[0]')
+      expect(wrapper.find('.copy-path-icon')).to.have.length(1)
+      button.simulate('click')
+      expect(copied).to.deep.equal(['$.a[0]'])
+    } finally {
+      wrapper.unmount()
+      global.navigator.clipboard = clipboard
+    }
+  })
+
+  it('CopyToClipboard stays focusable and becomes visible on focus and blur', function () {
+    const wrapper = shallow(
+      <CopyToClipboard
+        src='$.a'
+        copyText='$.a'
+        namespace={['root', 'a']}
+        theme='rjv-default'
+        clickCallback={false}
+        containerClassName='copy-path-container'
+        title='Copy path: $.a'
+        rowHovered={false}
+        hidden={false}
+      />
+    )
+
+    let container = wrapper.find('.copy-path-container')
+    expect(container.prop('style').display).to.not.equal('none')
+    expect(container.prop('style').opacity).to.equal(0)
+
+    container.find('button').simulate('focus')
+    container = wrapper.find('.copy-path-container')
+    expect(container.prop('style').display).to.equal('inline-block')
+    expect(container.prop('style').opacity).to.equal(undefined)
+
+    container.find('button').simulate('blur')
+    container = wrapper.find('.copy-path-container')
+    expect(container.prop('style').opacity).to.equal(0)
   })
 })

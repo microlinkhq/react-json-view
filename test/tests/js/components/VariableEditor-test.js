@@ -1,5 +1,5 @@
 import React from 'react'
-import { shallow } from 'enzyme'
+import { shallow, mount } from 'enzyme'
 import { expect } from 'chai'
 
 import VariableEditor from './../../../../src/js/components/VariableEditor'
@@ -488,5 +488,89 @@ describe('<VariableEditor />', function () {
     // Check that tools (edit icon) exist
     const editIcon = wrapper.find('.click-to-edit-icon')
     expect(editIcon).to.have.length(1)
+  })
+
+  it('VariableEditor exposes JSONPath hover hint and copy-path button', function () {
+    const wrapper = shallow(
+      <VariableEditor
+        src={{ 'a-b': 'val' }}
+        theme='rjv-default'
+        namespace={['root', 'parent']}
+        enableClipboard
+        rjvId={rjvId}
+        variable={{
+          name: 'a-b',
+          value: 'val',
+          type: 'string'
+        }}
+      />
+    )
+
+    expect(wrapper.find('.object-key').prop('title')).to.equal(
+      "$.parent['a-b']"
+    )
+    const copyPath = wrapper.find('[containerClassName="copy-path-container"]')
+    expect(copyPath).to.have.length(1)
+    expect(copyPath.prop('copyText')).to.equal("$.parent['a-b']")
+    expect(copyPath.prop('title')).to.equal("Copy path: $.parent['a-b']")
+  })
+
+  it('VariableEditor uses explicit jsonPath and hides copy-path when clipboard disabled', function () {
+    const wrapper = shallow(
+      <VariableEditor
+        src={['val']}
+        type='array'
+        displayArrayKey
+        theme='rjv-default'
+        namespace={['root', 'items']}
+        jsonPath='$.items[100]'
+        enableClipboard={false}
+        rjvId={rjvId}
+        variable={{
+          name: 100,
+          value: 'val',
+          type: 'string'
+        }}
+      />
+    )
+
+    expect(wrapper.find('span[title="$.items[100]"]')).to.have.length(1)
+    expect(
+      wrapper.find('[containerClassName="copy-path-container"]')
+    ).to.have.length(0)
+  })
+
+  it('VariableEditor path-copy control renders a named focusable button', function () {
+    const wrapper = mount(
+      <VariableEditor
+        src={{ name: 'alice' }}
+        theme='rjv-default'
+        namespace={['root']}
+        enableClipboard
+        singleIndent={1}
+        indentWidth={4}
+        rjvId={rjvId}
+        variable={{
+          name: 'name',
+          value: 'alice',
+          type: 'string'
+        }}
+      />
+    )
+    try {
+      const container = wrapper.find('.copy-path-container')
+      expect(container).to.have.length(1)
+      const button = container.find('button')
+      expect(button).to.have.length(1)
+      expect(button.prop('type')).to.equal('button')
+      expect(button.prop('aria-label')).to.equal('Copy path: $.name')
+      expect(container.prop('style').opacity).to.equal(0)
+      button.simulate('focus')
+      expect(
+        wrapper.find('.copy-path-container').prop('style').opacity
+      ).to.equal(undefined)
+    } finally {
+      wrapper.unmount()
+    }
   })
 })
