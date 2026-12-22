@@ -316,4 +316,39 @@ describe('<Index />', function () {
     expect(wrapper.find('.copy-path-container')).to.have.length(0)
     expect(wrapper.find('[title="$.items[0].name"]')).to.have.length(1)
   })
+
+  it('exposes circular reference JSONPath hover hint and copy-path button', function () {
+    const copied = []
+    const { clipboard } = global.navigator
+    global.navigator.clipboard = {
+      writeText: text => {
+        copied.push(text)
+        return Promise.resolve()
+      }
+    }
+
+    const src = { prop1: 1 }
+    src.self = src
+
+    const disabledWrapper = render(
+      <Index src={src} enableClipboard={false} />
+    )
+    expect(disabledWrapper.find('[title="$.self"]')).to.have.length(1)
+    expect(disabledWrapper.find('.copy-path-container')).to.have.length(0)
+
+    const wrapper = mount(<Index src={src} enableClipboard />)
+    try {
+      expect(wrapper.find('[title="$.self"]').hostNodes()).to.have.length(1)
+      const pathButton = wrapper
+        .find('.copy-path-container[title="Copy path: $.self"]')
+        .find('button')
+      expect(pathButton).to.have.length(1)
+      expect(pathButton.prop('aria-label')).to.equal('Copy path: $.self')
+      pathButton.simulate('click')
+      expect(copied).to.deep.equal(['$.self'])
+    } finally {
+      wrapper.unmount()
+      global.navigator.clipboard = clipboard
+    }
+  })
 })

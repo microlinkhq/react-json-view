@@ -1,5 +1,5 @@
 import React from 'react'
-import { shallow } from 'enzyme'
+import { shallow, mount } from 'enzyme'
 import { expect } from 'chai'
 
 import VariableEditor from './../../../../src/js/components/VariableEditor'
@@ -538,5 +538,39 @@ describe('<VariableEditor />', function () {
     expect(
       wrapper.find('[containerClassName="copy-path-container"]')
     ).to.have.length(0)
+  })
+
+  it('VariableEditor path-copy control renders a named focusable button', function () {
+    const wrapper = mount(
+      <VariableEditor
+        src={{ name: 'alice' }}
+        theme='rjv-default'
+        namespace={['root']}
+        enableClipboard
+        singleIndent={1}
+        indentWidth={4}
+        rjvId={rjvId}
+        variable={{
+          name: 'name',
+          value: 'alice',
+          type: 'string'
+        }}
+      />
+    )
+    try {
+      const container = wrapper.find('.copy-path-container')
+      expect(container).to.have.length(1)
+      const button = container.find('button')
+      expect(button).to.have.length(1)
+      expect(button.prop('type')).to.equal('button')
+      expect(button.prop('aria-label')).to.equal('Copy path: $.name')
+      expect(container.prop('style').opacity).to.equal(0)
+      button.simulate('focus')
+      expect(
+        wrapper.find('.copy-path-container').prop('style').opacity
+      ).to.equal(undefined)
+    } finally {
+      wrapper.unmount()
+    }
   })
 })

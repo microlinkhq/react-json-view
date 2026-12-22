@@ -40,6 +40,34 @@ export function escapeString (value) {
 
 const JSON_PATH_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/
 
+const JSON_PATH_CONTROL_ESCAPES = {
+  0x08: '\\b',
+  0x09: '\\t',
+  0x0a: '\\n',
+  0x0c: '\\f',
+  0x0d: '\\r'
+}
+
+function escapeJsonPathString (value) {
+  let escaped = ''
+  for (let i = 0; i < value.length; i++) {
+    const char = value[i]
+    const code = value.charCodeAt(i)
+    if (char === '\\') {
+      escaped += '\\\\'
+    } else if (char === "'") {
+      escaped += "\\'"
+    } else if (code <= 0x1f) {
+      escaped +=
+        JSON_PATH_CONTROL_ESCAPES[code] ||
+        `\\u${code.toString(16).padStart(4, '0')}`
+    } else {
+      escaped += char
+    }
+  }
+  return escaped
+}
+
 export function appendJsonPath (basePath, key, isArrayItem = false) {
   const root = basePath || '$'
   if (isArrayItem) {
@@ -49,7 +77,7 @@ export function appendJsonPath (basePath, key, isArrayItem = false) {
   if (JSON_PATH_IDENTIFIER.test(keyStr)) {
     return `${root}.${keyStr}`
   }
-  const escaped = escapeString(keyStr).replace(/'/g, "\\'")
+  const escaped = escapeJsonPathString(keyStr)
   return `${root}['${escaped}']`
 }
 

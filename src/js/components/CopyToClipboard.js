@@ -12,7 +12,8 @@ export default class extends React.PureComponent {
   constructor (props) {
     super(props)
     this.state = {
-      copied: false
+      copied: false,
+      focused: false
     }
   }
 
@@ -34,7 +35,18 @@ export default class extends React.PureComponent {
     document.body.removeChild(textArea)
   }
 
-  handleCopy = () => {
+  handleFocus = () => {
+    this.setState({ focused: true })
+  }
+
+  handleBlur = () => {
+    this.setState({ focused: false })
+  }
+
+  handleCopy = e => {
+    if (e && typeof e.stopPropagation === 'function') {
+      e.stopPropagation()
+    }
     const { clickCallback, src, namespace, copyText } = this.props
 
     const textToCopy =
@@ -120,24 +132,53 @@ export default class extends React.PureComponent {
       display = 'none'
     }
 
+    const isVisible = !hidden && Boolean(rowHovered || this.state.focused)
+    const containerStyle = hidden
+      ? { display: 'none' }
+      : isVisible
+        ? {
+            verticalAlign: 'top',
+            display: 'inline-block'
+          }
+        : {
+            verticalAlign: 'top',
+            display: 'inline-block',
+            position: 'absolute',
+            width: '1px',
+            height: '1px',
+            overflow: 'hidden',
+            clip: 'rect(0, 0, 0, 0)',
+            whiteSpace: 'nowrap',
+            opacity: 0,
+            pointerEvents: 'none'
+          }
+
     return (
       <span
         className={containerClassName}
         title={title}
-        style={{
-          verticalAlign: 'top',
-          display: rowHovered ? 'inline-block' : 'none'
-        }}
+        style={containerStyle}
       >
-        <span
+        <button
+          type='button'
+          aria-label={title}
           style={{
+            background: 'none',
+            border: 'none',
+            padding: 0,
+            margin: 0,
+            font: 'inherit',
+            color: 'inherit',
+            lineHeight: 'inherit',
             ...style,
             display
           }}
           onClick={this.handleCopy}
+          onFocus={this.handleFocus}
+          onBlur={this.handleBlur}
         >
           {this.getClippyIcon()}
-        </span>
+        </button>
       </span>
     )
   }

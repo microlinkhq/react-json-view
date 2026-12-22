@@ -171,6 +171,14 @@ describe('appendJsonPath', function () {
     expect(appendJsonPath('$.a', 'b c')).to.equal("$.a['b c']")
     expect(appendJsonPath('$', "a'b\\c\nd")).to.equal("$['a\\'b\\\\c\\nd']")
   })
+
+  it('escapes all U+0000-U+001F control characters in JSONPath keys', function () {
+    expect(appendJsonPath('$', 'a\bb')).to.equal("$['a\\bb']")
+    expect(appendJsonPath('$', '\x00\x01\x0b\x1b\x1f')).to.equal(
+      "$['\\u0000\\u0001\\u000b\\u001b\\u001f']"
+    )
+    expect(appendJsonPath('$', '\b\t\n\f\r')).to.equal("$['\\b\\t\\n\\f\\r']")
+  })
 })
 
 describe('getJsonPath', function () {

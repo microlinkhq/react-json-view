@@ -6,7 +6,7 @@
   .copy-to-clipboard-container,
   .copy-path-container {
     vertical-align: top;
-    display: none;
+    display: inline-block;
   }
   .click-to-add {
     display: none;
@@ -19,7 +19,8 @@
   }
 
   .object-key-val {
-    &:hover > span > .object-meta-data {
+    &:hover > span > .object-meta-data,
+    &:focus-within > span > .object-meta-data {
       & > .copy-to-clipboard-container,
       & > .copy-path-container {
         display: inline-block;
@@ -34,7 +35,8 @@
   }
 
   .variable-row {
-    &:hover {
+    &:hover,
+    &:focus-within {
       & .copy-to-clipboard-container,
       & .copy-path-container {
         display: inline-block;
