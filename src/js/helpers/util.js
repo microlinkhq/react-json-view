@@ -11,8 +11,7 @@ export function toType (obj, bigNumber) {
   if (type === 'number') {
     if (isNaN(obj)) {
       type = 'nan'
-    } else if ((obj | 0) !== obj) {
-      // bitwise OR produces integers
+    } else if (!Number.isInteger(obj)) {
       type = 'float'
     } else {
       type = 'integer'

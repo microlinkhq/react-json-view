@@ -44,6 +44,16 @@ describe('toType', function () {
     expect(toType(test)).to.equal('integer')
   })
 
+  it('toType integer larger than 32 bits', function () {
+    expect(toType(2147483648)).to.equal('integer')
+    expect(toType(-2147483649)).to.equal('integer')
+    expect(toType(1700000000000)).to.equal('integer')
+  })
+
+  it('toType non-finite number', function () {
+    expect(toType(Infinity)).to.equal('float')
+  })
+
   it('toType NaN', function () {
     const test = NaN
     expect(toType(test)).to.equal('nan')
