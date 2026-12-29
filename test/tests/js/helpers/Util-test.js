@@ -44,6 +44,30 @@ describe('toType', function () {
     expect(toType(test)).to.equal('integer')
   })
 
+  it('toType integer boundaries and values larger than 32 bits', function () {
+    expect(toType(0)).to.equal('integer')
+    expect(toType(-0)).to.equal('integer')
+    expect(toType(2147483647)).to.equal('integer')
+    expect(toType(-2147483648)).to.equal('integer')
+    expect(toType(2147483648)).to.equal('integer')
+    expect(toType(-2147483649)).to.equal('integer')
+    expect(toType(1700000000000)).to.equal('integer')
+    expect(toType(Number.MAX_SAFE_INTEGER)).to.equal('integer')
+    expect(toType(Number.MIN_SAFE_INTEGER)).to.equal('integer')
+    expect(toType(Number.MAX_SAFE_INTEGER + 1)).to.equal('integer')
+    expect(toType(Number.MIN_SAFE_INTEGER - 1)).to.equal('integer')
+  })
+
+  it('toType float larger than 32 bits', function () {
+    expect(toType(2147483648.5)).to.equal('float')
+    expect(toType(-2147483649.5)).to.equal('float')
+  })
+
+  it('toType non-finite number', function () {
+    expect(toType(Infinity)).to.equal('float')
+    expect(toType(-Infinity)).to.equal('float')
+  })
+
   it('toType NaN', function () {
     const test = NaN
     expect(toType(test)).to.equal('nan')
