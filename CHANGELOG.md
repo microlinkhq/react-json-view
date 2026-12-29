@@ -1,3 +1,9 @@
+## 1.31.67 (2026-12-29)
+
+### Bug Fixes
+
+* display integers outside the signed 32-bit range as int ([#247](https://github.com/microlinkhq/react-json-view/issues/247)) ([989f81b](https://github.com/microlinkhq/react-json-view/commit/989f81bf0ea467e13dbce5ce11b90b2cbf873119))
+
 ## 1.31.66 (2026-12-25)
 
 ## 1.31.65 (2026-12-22)
