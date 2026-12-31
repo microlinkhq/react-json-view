@@ -109,8 +109,10 @@ export default class extends React.PureComponent {
       src,
       namespace,
       rowHovered,
-      jsonPath
+      jsonPath,
+      parent_type: parentType
     } = this.props
+    const isArrayGroup = parentType === 'array_group'
     const resolvedJsonPath =
       jsonPath || (Array.isArray(namespace) ? getJsonPath(namespace) : null)
     return (
@@ -148,9 +150,9 @@ export default class extends React.PureComponent {
             />
             )
           : null}
-        {/* copy add/remove icons */}
-        {onAdd !== false ? this.getAddAttribute(rowHovered) : null}
-        {onDelete !== false ? this.getRemoveObject(rowHovered) : null}
+        {/* add/remove icons */}
+        {!isArrayGroup && onAdd !== false && this.getAddAttribute(rowHovered)}
+        {!isArrayGroup && onDelete !== false && this.getRemoveObject(rowHovered)}
       </div>
     )
   }

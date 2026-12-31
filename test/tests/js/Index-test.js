@@ -6,6 +6,7 @@ import { JSDOM } from 'jsdom'
 
 import Index from './../../../src/js/index'
 import dispatcher from './../../../src/js/helpers/dispatcher'
+import ArrayGroup from './../../../src/js/components/ArrayGroup'
 import VariableMeta from './../../../src/js/components/VariableMeta'
 
 const { window } = new JSDOM()
@@ -204,6 +205,92 @@ describe('<Index />', function () {
       />
     )
     expect(wrapper.find('.array-group')).to.have.length(3)
+  })
+
+  it('appends to the whole grouped array after opening its last range', function () {
+    const src = Array.from({ length: 101 }, (_, i) => i)
+    const onAdd = sinon.spy()
+    const wrapper = mount(
+      <Index src={src} collapsed={false} onAdd={onAdd} onDelete={sinon.spy()} />
+    )
+
+    try {
+      const lastRange = wrapper.find('.array-group-brace').at(1)
+      expect(lastRange.find('.object-size').text()).to.equal('100 - 100')
+      lastRange.simulate('click')
+
+      const rangeMeta = wrapper.find('.array-group').at(1).find(VariableMeta)
+      expect(rangeMeta.find('.object-size').text()).to.equal('1 item')
+      expect(rangeMeta.find('.copy-to-clipboard-container')).to.have.length(1)
+      expect(rangeMeta.find('.copy-path-container')).to.have.length(1)
+
+      const add = wrapper.find('.click-to-add-icon').hostNodes()
+      expect(add).to.have.length(1)
+      add.simulate('click')
+
+      expect(onAdd.calledOnce).to.equal(true)
+      expect(onAdd.firstCall.args[0].updated_src).to.deep.equal([...src, null])
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('deletes only the clicked item in the second range of a grouped array in an object', function () {
+    const src = { items: [10, 20, 30, 40], keep: 'sibling' }
+    const onDelete = sinon.spy()
+    const wrapper = mount(
+      <Index src={src} groupArraysAfterLength={2} onAdd={sinon.spy()} onDelete={onDelete} />
+    )
+
+    try {
+      wrapper.find('.array-group-brace').at(1).simulate('click')
+
+      const range = wrapper.find('.array-group').at(1)
+      expect(range.find(VariableMeta).find('.click-to-remove-icon').hostNodes()).to.have.length(0)
+
+      const arrayMeta = wrapper.find(VariableMeta).filterWhere(node => node.prop('name') === 'items')
+      expect(arrayMeta.find('.click-to-remove-icon').hostNodes()).to.have.length(1)
+
+      const itemDeletes = range.find('.variable-row .click-to-remove-icon').hostNodes()
+      expect(itemDeletes).to.have.length(2)
+      itemDeletes.first().simulate('click')
+
+      expect(onDelete.calledOnce).to.equal(true)
+      expect(onDelete.firstCall.args[0].existing_value).to.equal(30)
+      expect(onDelete.firstCall.args[0].updated_src).to.deep.equal({
+        items: [10, 20, 40],
+        keep: 'sibling'
+      })
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('keeps the grouped array header controls when nested in another grouped array', function () {
+    const src = ['a', 'b', [10, 20, 30]]
+    const onAdd = sinon.spy()
+    const wrapper = mount(
+      <Index src={src} groupArraysAfterLength={2} onAdd={onAdd} onDelete={sinon.spy()} />
+    )
+
+    try {
+      wrapper.find('.array-group-brace').at(1).simulate('click')
+      wrapper.find(ArrayGroup).at(1).find('.array-group-brace').at(1).simulate('click')
+
+      const rangeMeta = wrapper.find(VariableMeta).filterWhere(node => node.prop('parent_type') === 'array_group')
+      expect(rangeMeta).to.have.length(2)
+      expect(rangeMeta.find('.click-to-add-icon').hostNodes()).to.have.length(0)
+      expect(rangeMeta.find('.click-to-remove-icon').hostNodes()).to.have.length(0)
+
+      const arrayMeta = wrapper.find(ArrayGroup).at(1).find(VariableMeta).first()
+      expect(arrayMeta.find('.click-to-remove-icon').hostNodes()).to.have.length(1)
+      arrayMeta.find('.click-to-add-icon').hostNodes().simulate('click')
+
+      expect(onAdd.calledOnce).to.equal(true)
+      expect(onAdd.firstCall.args[0].updated_src).to.deep.equal(['a', 'b', [10, 20, 30, null]])
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('length is correct even if an object has a length property', function () {
